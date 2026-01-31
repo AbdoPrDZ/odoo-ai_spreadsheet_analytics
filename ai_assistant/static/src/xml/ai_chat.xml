@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="ai_assistant.AIChat">
+    <div class="o_ai_assistant_container d-flex h-100 bg-view">
+      <div class="o_ai_assistant_sidebar bg-view border-end">
+        <div class="d-flex flex-column h-100">
+          <div class="p-3 border-bottom bg-200">
+            <h4 class="mb-0 text-900">My Chats</h4>
+          </div>
+          <div class="flex-grow-1 overflow-auto">
+            <t t-if="!state.chats.length">
+              <div class="text-center text-muted h-100 d-flex align-items-center justify-content-center">
+                <div>
+                  <p class="mb-0">No chats available. Start a new chat!</p>
+                </div>
+              </div>
+            </t>
+            <t t-foreach="state.chats" t-as="chat" t-key="chat.id">
+              <div class="p-3 border-bottom o_chat_item cursor-pointer user-select-none"
+                 t-att-class="state.currentChat and state.currentChat.id === chat.id ? 'bg-primary-subtle' : ''"
+                 t-on-click="() => this._onChatClick(chat.id)">
+                <div class="fw-bold text-truncate">
+                  <t t-esc="chat.name"/>
+                </div>
+                <small class="text-muted" t-esc="chat.create_date"/>
+              </div>
+            </t>
+          </div>
+          <div class="p-3 border-top bg-200">
+            <t t-if="state.loading">
+              <button class="btn btn-primary w-100" disabled="true">
+                <i class="fa fa-spinner fa-spin me-2"/>
+                Loading...
+              </button>
+            </t>
+            <t t-else="">
+              <button class="btn btn-primary w-100" t-on-click="_onNewChatClick">
+                <i class="fa fa-plus me-2"/>
+                New Chat
+              </button>
+            </t>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side with current chat -->
+      <div class="o_ai_assistant_chat flex-grow-1 d-flex flex-column bg-view">
+        <div class="p-3 border-bottom bg-200">
+          <h4 class="mb-0 text-900">
+            <t t-if="state.currentChat">
+              <t t-esc="state.currentChat.name"/>
+            </t>
+            <t t-else="">
+              Select a chat
+            </t>
+          </h4>
+        </div>
+        
+        <div class="flex-grow-1 overflow-auto p-3 o_message_container bg-view">
+          <t t-if="state.currentChat">
+            <t t-if="!state.messages.length">
+              <div class="text-center text-muted h-100 d-flex align-items-center justify-content-center">
+                <div>
+                  <i class="fa fa-comments-o fa-3x mb-3 d-block text-300"/>
+                  <p class="mb-0">No messages yet. Start chatting!</p>
+                </div>
+              </div>
+            </t>
+            <div t-foreach="state.messages" t-as="message" t-key="message.id" 
+                 class="o-mail-Message position-relative mb-3 w-100"
+                 t-att-class="{
+                   'o-selfAuthored': message.role === 'user'
+                 }">
+              <div class="o-mail-Message-core position-relative d-flex flex-shrink-0"
+                   t-att-class="{'flex-row-reverse': message.role === 'user'}">
+                <div class="o-mail-Message-sidebar d-flex flex-shrink-0 align-items-start">
+                  <div class="o-mail-Message-avatarContainer position-relative bg-view rounded">
+                    <t t-if="message.role === 'user'">
+                      <!-- User avatar with actual user image -->
+                      <img class="o-mail-Message-avatar w-100 h-100 rounded o_object_fit_cover" 
+                           t-att-src="state.currentUser ? state.currentUser.avatarUrl : '/web/static/img/user_menu_avatar.png'" 
+                           t-att-alt="state.currentUser ? state.currentUser.name : 'User'"/>
+                    </t>
+                    <t t-else="">
+                      <!-- System message avatar -->
+                      <!-- <div class="o-mail-Message-avatar w-100 h-100 rounded d-flex align-items-center justify-content-center bg-warning text-dark fs-6">
+                        <i class="fa fa-cog"/>
+                      </div> -->
+                      <img class="o-mail-Message-avatar w-100 h-100 rounded o_object_fit_cover" 
+                           src="/ai_assistant/static/description/icon.svg" 
+                           alt="AI Assistant"/>
+                    </t>
+                  </div>
+                </div>
+                <div class="w-100 o-min-width-0" t-att-class="{'me-2': message.role === 'user', 'ms-2': message.role !== 'user'}">
+                  <div class="o-mail-Message-header d-flex flex-wrap align-items-baseline lh-1 mb-1"
+                       t-att-class="{
+                         'justify-content-end': message.role === 'user',
+                         'justify-content-start': message.role !== 'user'
+                       }">
+                    <span class="o-mail-Message-author small">
+                      <strong class="me-2" t-att-class="{'text-end': message.role === 'user'}">
+                        <t t-if="message.role === 'user'" t-esc="state.currentUser ? state.currentUser.name : 'User'"/>
+                        <t t-elif="message.role === 'assistant'">AI Assistant</t>
+                        <t t-else="" t-esc="message.role"/>
+                      </strong>
+                    </span>
+                    <small class="o-mail-Message-date o-xsmaller text-muted opacity-75" t-esc="message.create_date"/>
+                  </div>
+                  <div class="o-mail-Message-contentContainer position-relative d-flex">
+                    <div class="o-mail-Message-content o-min-width-0">
+                      <div class="o-mail-Message-textContent position-relative d-flex">
+                        <div class="position-relative overflow-x-auto overflow-y-hidden d-inline-block text-body">
+                          <div t-if="message.role !== 'system'" 
+                               class="o-mail-Message-bubble position-absolute top-0 start-0 w-100 h-100 border"
+                               t-att-class="{
+                                 'o-blue rounded-top-3 rounded-bottom-end-3': message.role === 'assistant',
+                                 'o-green rounded-top-3 rounded-bottom-start-3': message.role === 'user'
+                               }"/>
+                          <div class="position-relative text-break o-mail-Message-body mb-0 py-2 align-self-start"
+                               t-att-class="{
+                                 'rounded-top-3 rounded-bottom-end-3': message.role === 'assistant',
+                                 'rounded-top-3 rounded-bottom-start-3': message.role === 'user',
+                                 'p-2 bg-warning-subtle text-center rounded': message.role === 'system'
+                               }">
+                            <t t-out="message.content" widget="markdown" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </t>
+          <t t-else="">
+            <div class="text-center text-muted h-100 d-flex align-items-center justify-content-center">
+              <div>
+                <i class="fa fa-comments-o fa-3x mb-3 d-block text-300"/>
+                <p class="mb-0">Select a chat from the sidebar or create a new one</p>
+              </div>
+            </div>
+          </t>
+        </div>
+        
+        <div class="p-3 border-top bg-200">
+          <div class="input-group">
+            <t t-if="state.loading">
+              <input type="text" class="form-control" placeholder="Type your message..." disabled="true"/>
+              <button class="btn btn-primary" disabled="true">
+                <i class="fa fa-spinner fa-spin"/>
+              </button>
+            </t>
+            <t t-else="">
+              <input type="text" 
+                   class="form-control o_message_input" 
+                   placeholder="Type your message..."
+                   t-on-keypress="_onKeyPress"/>
+              <button class="btn btn-primary" t-on-click="_onMessageSend">
+                <i class="fa fa-paper-plane me-1"/>
+                Send
+              </button>
+            </t>
+          </div>
+        </div>
+      </div>
+    </div>
+  </t>
+</templates>

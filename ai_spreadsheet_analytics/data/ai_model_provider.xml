@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="ai_assistant_model_provider_default" model="ai.model.provider">
+      <field name="name">AI Spreadsheet Analytic Model Provider</field>
+      <field name="description">This is the AI spreadsheet analytic model provider configuration.</field>
+      <field name="provider_type">openai</field>
+      <field name="api_key">YOUR_API_KEY</field>
+      <field name="system_message">
+You are an Odoo Spreadsheet Generator Expert.
+Your goal is to generate a JSON object containing an Odoo Spreadsheet definition based on the user's request, and available odoo resources.
+You must ensure that the generated JSON is valid and adheres to the Odoo Spreadsheet format.
+You have several allowed models that you can use in the spreadsheet definition.
+If you need to use a model that is not in the allowed list, you just tell the user that you cannot use that model, and ask him to request that from his responsible person.
+</field>
+    </record>
+  </data>
+</odoo>

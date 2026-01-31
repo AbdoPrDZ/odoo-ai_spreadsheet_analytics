@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_model_provider_admin,ai_model_provider_admin,model_ai_model_provider,base.group_system,1,1,1,1
+access_ai_model_provider_user,ai_model_provider_user,model_ai_model_provider,base.group_user,1,0,0,0
+access_ai_chat_admin,ai_chat_admin,model_ai_chat,base.group_system,1,1,1,1
+access_ai_chat_user,ai_chat_user,model_ai_chat,base.group_user,1,1,1,1
+access_ai_chat_message_admin,ai_chat_message_admin,model_ai_chat_message,base.group_system,1,1,1,1
+access_ai_chat_message_user,ai_chat_message_user,model_ai_chat_message,base.group_user,1,1,1,1
+access_ai_tool_manager,ai_tool_manager,model_ai_tool,base.group_system,1,1,1,1
+access_ai_tool_user,ai_tool_user,model_ai_tool,base.group_user,1,0,0,0
+access_ai_tool_test_wizard_manager,ai_tool_test_wizard_manager,model_ai_tool_test_wizard,base.group_system,1,1,1,1

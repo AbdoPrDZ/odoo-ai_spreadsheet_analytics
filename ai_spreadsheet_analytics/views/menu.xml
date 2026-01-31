@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <menuitem id="menu_ai_sa_config_groups" name="Groups" parent="ai_assistant.menu_ai_assistant_config" action="action_ai_sa_group" sequence="30" />
+</odoo>

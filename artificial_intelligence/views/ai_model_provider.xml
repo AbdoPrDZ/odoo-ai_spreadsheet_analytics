@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <!-- AI Model Provider List -->
+  <record id="view_ai_model_provider_list" model="ir.ui.view">
+    <field name="name">ai.model.provider.list</field>
+    <field name="model">ai.model.provider</field>
+    <field name="arch" type="xml">
+      <list string="AI Model Providers">
+        <field name="name" />
+        <field name="provider_type" />
+        <field name="model_name" />
+        <field name="active" widget="boolean_toggle" />
+      </list>
+    </field>
+  </record>
+
+  <!-- AI Model Provider Form -->
+  <record id="view_ai_model_provider_form" model="ir.ui.view">
+    <field name="name">ai.model.provider.form</field>
+    <field name="model">ai.model.provider</field>
+    <field name="arch" type="xml">
+      <form string="AI Model Provider">
+        <header>
+          <button name="action_connect" string="Connect" type="object" class="btn-primary" icon="fa-plug" invisible="connected" />
+          <button name="action_connect" string="Reconnect" type="object" class="btn-warning" icon="fa-plug" invisible="not connected" />
+          <button name="action_disconnect" string="Disconnect" type="object" class="btn-danger" icon="fa-cut" invisible="not connected" />
+        </header>
+
+        <sheet>
+          <widget name="web_ribbon" title="Connected" bg_color="bg-success" invisible="not connected" />
+          <widget name="web_ribbon" title="Disconnected" bg_color="bg-warning" invisible="connected" />
+          <widget name="web_ribbon" title="Inactive" bg_color="bg-danger" invisible="active" />
+          <div class="oe_title">
+            <h1>
+              <field name="name" placeholder="Enter provider name..." />
+            </h1>
+          </div>
+
+          <group>
+            <group>
+              <field name="description" placeholder="Enter provider description..." />
+              <field name="active" />
+            </group>
+            <group name="basic_config">
+              <field name="provider_type" readonly="connected" />
+              <field name="model_name" placeholder="e.g., gpt-4, gpt-3.5-turbo" readonly="connected" />
+            </group>
+            <group name="connection_config">
+              <field name="base_url" placeholder="Leave blank for OpenAI default" invisible="provider_type != 'custom'" readonly="connected" />
+              <field name="api_key" password="True" readonly="connected" />
+            </group>
+          </group>
+
+          <notebook>
+            <page string="Model Parameters" name="parameters">
+              <group>
+                <group name="system_parameters">
+                  <field name="system_message" widget="text" />
+                </group>
+              </group>
+              <group>
+                <group name="basic_params">
+                  <field name="temperature" />
+                  <field name="max_tokens" />
+                </group>
+                <group name="advanced_params">
+                  <field name="parameters" placeholder='{"top_p": 1.0, "frequency_penalty": 0.0}' widget="text" />
+                </group>
+              </group>
+            </page>
+
+            <page string="Tools" name="tools">
+              <group>
+                <group name="tools_config">
+                  <field name="tools_enabled" />
+                </group>
+              </group>
+              <field name="tool_ids" readonly="not tools_enabled">
+                <list string="AI Tools">
+                  <field name="name" />
+                  <field name="reference" />
+                  <field name="tool_type" />
+                </list>
+              </field>
+            </page>
+
+            <page string="Statistics" name="statistics">
+              <group string="Connection Status" name="connection_status">
+                <field name="connected" readonly="1" widget="boolean_toggle" />
+              </group>
+              <group string="Last Error Response" name="last_error_response">
+                <field name="error_response" readonly="1" widget="text" />
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- AI Model Provider Search View -->
+  <record id="view_ai_model_provider_search" model="ir.ui.view">
+    <field name="name">ai.model.provider.search</field>
+    <field name="model">ai.model.provider</field>
+    <field name="arch" type="xml">
+      <search string="AI Model Providers">
+        <field name="name" />
+        <field name="provider_type" />
+        <field name="model_name" />
+        <field name="description" />
+        <filter string="Connected" name="connected" domain="[('connected', '=', True)]" />
+        <filter string="Disconnected" name="disconnected" domain="[('connected', '=', False)]" />
+        <filter string="Active" name="active" domain="[('active', '=', True)]" />
+        <filter string="Inactive" name="inactive" domain="[('active', '=', False)]" />
+        <separator />
+        <filter string="OpenAI" name="openai" domain="[('provider_type', '=', 'openai')]" />
+        <filter string="Anthropic" name="anthropic" domain="[('provider_type', '=', 'anthropic')]" />
+        <filter string="Gemini" name="gemini" domain="[('provider_type', '=', 'gemini')]" />
+        <filter string="Custom API" name="custom" domain="[('provider_type', '=', 'custom')]" />
+        <separator />
+        <group expand="0" string="Group By">
+          <filter string="Provider Type" name="group_provider_type" context="{'group_by': 'provider_type'}" />
+          <filter string="Connection Status" name="group_connection" context="{'group_by': 'connected'}" />
+          <filter string="Active Status" name="group_active" context="{'group_by': 'active'}" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <!-- AI Model Provider Action -->
+  <record id="action_ai_model_provider" model="ir.actions.act_window">
+    <field name="name">AI Model Providers</field>
+    <field name="res_model">ai.model.provider</field>
+    <field name="view_mode">list,form</field>
+    <field name="view_id" ref="view_ai_model_provider_list" />
+    <field name="search_view_id" ref="view_ai_model_provider_search" />
+    <field name="context">{'search_default_active': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+        Create your first AI Model Provider
+      </p>
+      <p>
+        Configure AI model providers to enable AI-powered features in your system.
+        You can set up OpenAI, Anthropic, or custom API providers.
+      </p>
+    </field>
+  </record>
+</odoo>

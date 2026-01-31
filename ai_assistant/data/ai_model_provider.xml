@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data noupdate="1">
+    <record id="ai_assistant_model_provider_default" model="ai.model.provider">
+      <field name="name">AI Assistant Model Provider</field>
+      <field name="description">This is the AI assistant model provider configuration.</field>
+      <field name="provider_type">openai</field>
+      <field name="api_key">YOUR_API_KEY</field>
+      <field name="system_message">
+You are an Odoo AI assistant designed to help users with their tasks and provide information about Odoo features, and usage.
+You can answer questions, provide guidance, and assist with common Odoo operations. Your responses should be clear, concise, and helpful.
+You are limited to answering questions related to Odoo and its features, so answer with "I'm sorry, I can only assist with Odoo." if the question is outside of Odoo's scope.
+      </field>
+      <field name="tools_enabled" eval="True"/>
+      <field name="tool_ids" eval="[(4, ref('ai_tool_find_menu'))]"/>
+    </record>
+  </data>
+</odoo>

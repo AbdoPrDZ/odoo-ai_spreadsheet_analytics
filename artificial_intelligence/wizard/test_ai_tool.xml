@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <!-- Test AI Tool Wizard Form View -->
+  <record id="test_ai_tool_wizard_form_view" model="ir.ui.view">
+    <field name="name">ai.tool.test.wizard.form</field>
+    <field name="model">ai.tool.test.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Test AI Tool">
+        <sheet>
+          <!-- Status indicators -->
+          <field name="tested" invisible="1" />
+          <field name="success" invisible="1" />
+
+          <div class="oe_title">
+            <h1>Test AI Tool</h1>
+            <p class="text-muted">Test your AI tool with custom arguments to validate functionality</p>
+          </div>
+
+          <group>
+            <group name="tool_selection">
+              <field name="tool_id" options="{'no_create': True, 'no_edit': True}" />
+            </group>
+          </group>
+
+          <group string="Tool Arguments" name="arguments_group">
+            <field name="args" widget="ace" options="{'mode': 'json'}"
+              placeholder='{"arg1": "value1", "arg2": 123, "arg3": true}'
+              help="Enter arguments in JSON format. Example: {'name': 'John', 'age': 25}" />
+          </group>
+
+          <!-- Test Results Section -->
+          <group string="Test Results" name="results_group" invisible="not tested">
+            <div class="alert alert-success" role="alert" invisible="not success">
+              <strong><i class="fa fa-check-circle" /> Test Successful!</strong>
+            </div>
+            <div class="alert alert-danger" role="alert" invisible="success or not tested">
+              <strong><i class="fa fa-exclamation-triangle" /> Test Failed!</strong>
+            </div>
+
+            <field name="result" widget="ace" options="{'mode': 'json'}" invisible="not success or not tested" readonly="1" />
+
+            <field name="message" widget="text" invisible="success or not tested" readonly="1" class="text-danger" />
+          </group>
+
+          <div class="alert alert-info" role="alert" invisible="tested">
+            <strong>Instructions:</strong>
+            <ul>
+              <li>Select an AI tool from the dropdown</li>
+              <li>Enter arguments in valid JSON format</li>
+              <li>Arguments will be validated against the tool's metadata</li>
+              <li>Click 'Test Tool' to execute and see results</li>
+            </ul>
+          </div>
+        </sheet>
+
+        <footer>
+          <button name="action_test_tool" string="Test Tool" type="object"
+            class="btn-primary" icon="fa-play"
+            invisible="tested" />
+          <button name="action_test_tool" string="Test Again" type="object"
+            class="btn-warning" icon="fa-refresh"
+            invisible="not tested" />
+          <button string="Close" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <!-- Test AI Tool Wizard Action -->
+  <record id="action_test_ai_tool_wizard" model="ir.actions.act_window">
+    <field name="name">Test AI Tool</field>
+    <field name="res_model">ai.tool.test.wizard</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="test_ai_tool_wizard_form_view" />
+    <field name="target">new</field>
+    <field name="context">{}</field>
+  </record>
+
+</odoo>

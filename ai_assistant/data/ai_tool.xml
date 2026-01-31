@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data>
+    <record id="ai_tool_find_menu" model="ai.tool">
+      <field name="name">Find Menu</field>
+      <field name="reference">ir.ui.menu@find_menu</field>
+      <field name="description">
+Find a menu by domain.
+Can be used to quickly locate a specific menu item, to assist with navigation and user experience.
+:param domain: The domain to search for the menu (ex: ['|', ['name', '=', 'Sales'], ['complete_name', 'ilike', '/sales']]).
+      </field>
+      <field name="tool_type">method</field>
+    </record>
+  </data>
+</odoo>
