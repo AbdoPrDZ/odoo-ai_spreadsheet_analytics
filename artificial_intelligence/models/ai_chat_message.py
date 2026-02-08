@@ -15,7 +15,11 @@ class AIChatMessage(models.Model):
   )
   content = fields.Text(
       string='Content',
-      help='The content of the message.',
+      help='The raw content of the message.',
+  )
+  message = fields.Text(
+      string='Message',
+      help='The human-readable message content.',
   )
   is_tool_call = fields.Boolean(
       string='Is Tool Call',

@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
+
   <menuitem id="menu_ai_assistant_root" name="AI Assistance" web_icon="ai_assistant,static/description/icon.svg" />
+
+  <record id="action_ai_assistant" model="ir.actions.client">
+    <field name="name">AI Assistant Chat</field>
+    <field name="tag">ai_assistant.ai_chat</field>
+    <field name="target">current</field>
+  </record>
 
   <menuitem id="menu_ai_assistant" name="AI Chat" parent="menu_ai_assistant_root" action="action_ai_assistant" sequence="10" />
 
@@ -9,4 +16,15 @@
   <menuitem id="menu_ai_assistant_config_providers" name="Providers" parent="menu_ai_assistant_config" action="artificial_intelligence.action_ai_model_provider" sequence="10" />
 
   <menuitem id="menu_ai_assistant_config_tools" name="Tools" parent="menu_ai_assistant_config" action="artificial_intelligence.action_ai_tool" sequence="20" />
+
+  <record id="action_artificial_intelligence_settings" model="ir.actions.act_window">
+    <field name="name">Settings</field>
+    <field name="res_model">res.config.settings</field>
+    <field name="view_id" ref="artificial_intelligence.res_config_settings_view_form_artificial_intelligence"/>
+    <field name="view_mode">form</field>
+    <field name="target">inline</field>
+    <field name="context">{'module' : 'artificial_intelligence', 'bin_size': False}</field>
+  </record>
+
+  <menuitem id="menu_ai_assistant_config_settings" name="Settings" parent="menu_ai_assistant_config" action="action_artificial_intelligence_settings" sequence="99" groups="base.group_system" />
 </odoo>

@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+import json
+
 from odoo import models, fields, _
 from odoo.exceptions import ValidationError
 
@@ -45,8 +47,6 @@ class AIChat(models.Model):
     history = self.message_ids.search(
         [
             ('chat_id', '=', self.id),
-            # ('response_id', '!=', False),
-            # ('response_to_id', '!=', False),
             ('role', 'in', ['user', 'assistant'])
         ],
         order='create_date asc'
@@ -76,7 +76,9 @@ class AIChat(models.Model):
     message = self.message_ids.create({
         'chat_id': self.id,
         'role': 'user',
-        'content': new_message
+        'content': json.dumps({"message": new_message}),
+        'message': new_message,
+        'create_date': fields.Datetime.now(),
     })
 
     result = self.model_provider_id.chat(
@@ -89,20 +91,30 @@ class AIChat(models.Model):
     response_data = {
         'chat_id': self.id,
         'response_to_id': message.id,
+        'message': result.message,
     }
 
     if result.success:
       response_data.update({
           'role': 'assistant',
-          'content': result.response.choices[0].message.content,
+          'content': result.response.model_dump_json(),
       })
     else:
       response_data.update({
           'role': 'system',
-          'content': result.message or _("There was an error processing your request."),
+          'content': json.dumps({
+              'status': 'error',
+              'error': result.message,
+          }),
       })
 
     response = self.message_ids.create(response_data)
     message.response_id = response.id
 
     return message, response, result
+
+  def unlink(self):
+    for record in self:
+      record.message_ids.unlink()
+
+    return super(AIChat, self).unlink()

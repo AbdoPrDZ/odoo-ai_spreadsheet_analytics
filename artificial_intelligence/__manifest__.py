@@ -15,6 +15,7 @@
         'data/ir_config_parameter.xml',
         'views/ai_tool.xml',
         'views/ai_model_provider.xml',
+        'views/ai_chat.xml',
         'views/res_config_settings.xml',
         'wizard/test_ai_tool.xml',
     ],

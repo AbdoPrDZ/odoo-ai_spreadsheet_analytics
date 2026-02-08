@@ -13,7 +13,6 @@
     'data': [
         'data/ai_tool.xml',
         'data/ai_model_provider.xml',
-        'views/ai_assistant.xml',
         'views/res_config_settings.xml',
         'views/menu.xml',
     ],

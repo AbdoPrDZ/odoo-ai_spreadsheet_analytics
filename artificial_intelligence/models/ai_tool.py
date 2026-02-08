@@ -90,7 +90,7 @@ Server Action: Executes a server action (arguments will be passed as context).
 
     return model, method_name
 
-  def _get_metadata(self) -> BaseModel | None:
+  def _get_metadata(self) -> type[BaseModel] | None:
     self.ensure_one()
     
     return _metadata_s.get(self.reference)

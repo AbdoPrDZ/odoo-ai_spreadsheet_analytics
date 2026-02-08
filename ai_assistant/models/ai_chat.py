@@ -18,7 +18,9 @@ class AIChat(models.Model):
   def _get_extra_system_message(self):
     if self._must_generate_title():
       return f"""
-I'll send you flag "{NO_CHAT_TITLE}" in the messages content so when you see this flag, you should generate a title for the conversation based on the content of the messages, generate a title just when you see this flag, and the messages are have real content, not just a hi or hello.
+I'll send you flag "{NO_CHAT_TITLE}" in the messages content so when you see this flag, you should generate a title for the conversation based on the content of the messages.
+Generate a title just when you see this flag, and the conversation has real content, not just a hi or hello conversation.
+You can leave it blank if the conversation doesn't have a clear topic, or on the beginning of the conversation.
 When you generate a title, you should return it in the response, the title should be short and concise, no more than 10 words.
       """
 
@@ -42,12 +44,13 @@ When you generate a title, you should return it in the response, the title shoul
 
     # Check if we need to generate a title and chat title are generated to update the chat name
     if result.success and must_generate_title:
-      if isinstance(result.response, AIAssistantChatMetadata) and result.response.chat_title:
-        self.name = result.response.chat_title.strip()
+      ai_message = result.response
+      if isinstance(ai_message, AIAssistantChatMetadata) and ai_message.chat_title:
+        self.name = ai_message.chat_title.strip()
 
-    # Remove the NO_CHAT_TITLE flag from the response content
+    # Remove the NO_CHAT_TITLE flag from the response message
     if message and must_generate_title:
-      message.content = message.content.replace(NO_CHAT_TITLE, "").strip()
+      message.message = message.message.replace(NO_CHAT_TITLE, "").strip()
 
     return message, response, result
 

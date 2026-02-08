@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 
 from odoo import http, _
-from odoo.exceptions import UserError
 
 
 class AIAssistance(http.Controller):
@@ -76,17 +75,17 @@ class AIAssistance(http.Controller):
 
   @http.route('/ai_assistant/chats/<model("ai.chat"):chat>/messages/send', auth='user', type='json')
   def create_chat_message(self, chat, **kw):
-    content = kw.get('content')
+    message = kw.get('message')
 
-    if not content:
+    if not message:
       return {
           'success': False,
-          'message': _('Content is required')
+          'message': _('Message is required')
       }
 
     chat_name = chat.name
 
-    response, _, _ = chat.send_message(content)
+    response, __, ___ = chat.send_message(message)
 
     return {
         'success': True,
@@ -94,3 +93,18 @@ class AIAssistance(http.Controller):
         'response': response._prepare_values()[0],
         'new_chat_name': chat.name if chat.name != chat_name else None
     }
+
+  @http.route('/ai_assistant/chats/<model("ai.chat"):chat>/delete', auth='user', type='json')
+  def delete_chat(self, chat, **kw):
+    try:
+      self.AIChat.browse(chat.id).unlink()
+
+      return {
+          'success': True,
+          'message': _('Chat deleted successfully')
+      }
+    except Exception as e:
+      return {
+          'success': False,
+          'message': _('Error deleting chat: %s', e)
+      }

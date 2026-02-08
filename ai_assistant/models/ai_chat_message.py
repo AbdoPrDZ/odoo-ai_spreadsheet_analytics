@@ -10,7 +10,7 @@ class AIChatMessage(models.Model):
     return [
       {
           'id': message.id,
-          'content': message.content,
+          'message': message.message,
           'create_date': message.create_date,
           'role': message.role,
       } for message in self

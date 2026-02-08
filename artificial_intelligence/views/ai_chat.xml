@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+  <!-- AI Chat Form View -->
+  <record id="view_ai_chat_form" model="ir.ui.view">
+    <field name="name">ai.chat.form</field>
+    <field name="model">ai.chat</field>
+    <field name="groups_id" eval="[(4, ref('base.group_system'))]" />
+    <field name="arch" type="xml">
+      <form string="AI Chat">
+        <sheet>
+          <div class="oe_title">
+            <label for="name" string="Chat Name" />
+            <h1>
+              <field name="name" placeholder="Enter chat name..." />
+            </h1>
+          </div>
+
+          <group>
+            <group name="basic_info">
+              <field name="model_provider_id" options="{'no_create': True}" domain="[('active', '=', True), ('connected', '=', True)]" />
+            </group>
+          </group>
+
+          <notebook>
+            <page string="Messages" name="messages">
+              <field name="message_ids" readonly="1">
+                <list string="Chat Messages">
+                  <field name="role" widget="badge" decoration-info="role == 'user'" decoration-success="role == 'assistant'" decoration-warning="role == 'system'" />
+                  <field name="content" widget="text" />
+                  <field name="create_date" string="Timestamp" />
+                  <field name="response_to_id" invisible="1" />
+                  <field name="response_id" invisible="1" />
+                </list>
+                <form string="Chat Message">
+                  <group>
+                    <group>
+                      <field name="role" readonly="1" />
+                      <field name="create_date" readonly="1" />
+                    </group>
+                    <group>
+                      <field name="response_to_id" readonly="1" invisible="not response_to_id" />
+                      <field name="response_id" readonly="1" invisible="not response_id" />
+                    </group>
+                  </group>
+                  <group string="Message Content">
+                    <field name="content" widget="text" readonly="1" />
+                  </group>
+                </form>
+              </field>
+            </page>
+
+            <page string="Statistics" name="statistics">
+              <group string="Chat Information">
+                <field name="create_date" string="Created On" readonly="1" />
+                <field name="write_date" string="Last Modified" readonly="1" />
+              </group>
+
+              <group string="Participants">
+                <field name="user_ids" readonly="1">
+                  <list string="Chat Participants">
+                    <field name="name" />
+                    <field name="login" />
+                    <field name="email" />
+                    <field name="active" widget="boolean_toggle" />
+                  </list>
+                </field>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- AI Chat List View -->
+  <record id="view_ai_chat_list" model="ir.ui.view">
+    <field name="name">ai.chat.list</field>
+    <field name="model">ai.chat</field>
+    <field name="groups_id" eval="[(4, ref('base.group_system'))]" />
+    <field name="arch" type="xml">
+      <list string="AI Chats" create="0">
+        <field name="name" />
+        <field name="model_provider_id" />
+        <field name="user_ids" widget="many2many_tags" />
+        <field name="create_date" string="Created" />
+        <field name="write_date" string="Last Activity" />
+      </list>
+    </field>
+  </record>
+
+  <!-- AI Chat Search View -->
+  <record id="view_ai_chat_search" model="ir.ui.view">
+    <field name="name">ai.chat.search</field>
+    <field name="model">ai.chat</field>
+    <field name="arch" type="xml">
+      <search string="AI Chats">
+        <field name="name" string="Chat Name" />
+        <field name="model_provider_id" string="AI Provider" />
+        <field name="user_ids" string="Participants" />
+
+        <filter string="My Chats" name="my_chats" domain="[('user_ids', 'in', uid)]" />
+        <filter string="Active Chats" name="active_chats" domain="[('message_ids', '!=', False)]" />
+
+        <separator />
+        <filter string="Created This Week" name="this_week" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]" />
+        <filter string="Created This Month" name="this_month" domain="[('create_date', '>=', (context_today().replace(day=1)).strftime('%Y-%m-%d'))]" />
+
+        <group expand="0" string="Group By">
+          <filter string="AI Provider" name="group_by_provider" context="{'group_by': 'model_provider_id'}" />
+          <filter string="Creation Date" name="group_by_date" context="{'group_by': 'create_date:month'}" />
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <!-- AI Chat Action -->
+  <record id="action_ai_chat" model="ir.actions.act_window">
+    <field name="name">AI Chats</field>
+    <field name="res_model">ai.chat</field>
+    <field name="view_mode">list,form</field>
+    <field name="view_id" ref="view_ai_chat_list" />
+    <field name="search_view_id" ref="view_ai_chat_search" />
+    <field name="context">{'search_default_my_chats': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+        Create your first AI Chat!
+      </p>
+      <p>
+        AI Chats allow you to have conversations with AI assistants using different AI providers.
+        You can collaborate with team members and keep track of all your AI interactions.
+      </p>
+    </field>
+  </record>
+
+</odoo>

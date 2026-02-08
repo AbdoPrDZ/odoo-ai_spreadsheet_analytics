@@ -11,11 +11,31 @@
 
       &:hover {
         background-color: var(--o-view-background-color-hover) !important;
+        
+        .dropdown-toggle {
+          opacity: 1;
+        }
       }
 
       &.bg-primary-subtle {
         background-color: var(--o-brand-lightest) !important;
         border-left: 3px solid var(--o-brand-primary);
+        
+        .dropdown-toggle {
+          opacity: 1;
+        }
+      }
+
+      .dropdown-toggle {
+        opacity: 0.6;
+        transition: opacity 0.2s ease;
+        border: none;
+        background: transparent;
+        
+        &:hover, &:focus {
+          opacity: 1;
+          background-color: var(--o-gray-100);
+        }
       }
     }
   }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ai_tool_get_ai_sa_allowed_models" model="ai.tool">
+        <field name="name">get_allowed_models</field>
+        <field name="reference">ir.model@get_ai_sa_allowed_models</field>
+        <field name="description">
+            Retrieves the list of Odoo models that the current user is allowed to access for AI Spreadsheet Analytics.
+            Use this tool to understand which data models are available for generating spreadsheets.
+            Returns a list of model metadata including model name, description, and available fields.
+        </field>
+        <field name="tool_type">method</field>
+    </record>
+</odoo>

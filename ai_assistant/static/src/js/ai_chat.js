@@ -12,6 +12,8 @@ export class AIAssistantAction extends Component {
 
   setup() {
     this.notification = useService("notification");
+    this.orm = useService("orm");
+    this.action = useService("action");
 
     this.state = useState({
       loading: false,
@@ -122,17 +124,7 @@ export class AIAssistantAction extends Component {
       console.log("Loaded messages for chat ID", chatId, ":", response);
 
       if (response && Array.isArray(response.messages)) {
-        this.state.messages = response.messages.map(message => {
-          if (message.content) {
-            try {
-              message.content = JSON.parse(message.content).message;
-            } catch (error) {
-              console.error("Error parsing message content:", error);
-            }
-            return message;
-          }
-          return message;
-        });
+        this.state.messages = response.messages;
       } else {
         console.error("Failed to load messages:", response ? response.message : "No response");
         this.state.messages = [];
@@ -169,7 +161,7 @@ export class AIAssistantAction extends Component {
 
     this.state.messages.push({
       role: 'user',
-      content: messageText,
+      message: messageText,
       create_date: new Date(),
     });
 
@@ -178,7 +170,7 @@ export class AIAssistantAction extends Component {
 
     try {
       const response = await rpc(`/ai_assistant/chats/${chatId}/messages/send`, {
-        content: messageText,
+        message: messageText,
       });
       console.log("Message sent successfully:", response);
 
@@ -207,6 +199,71 @@ export class AIAssistantAction extends Component {
     if (ev.key === 'Enter' && !ev.shiftKey) {
       ev.preventDefault();
       this._onMessageSend(ev);
+    }
+  }
+
+  async _onEditChat(chatId) {
+    console.log("Edit chat requested for ID:", chatId);
+
+    // call action artificial_intelligence.action_ai_chat
+    this.action.doAction(
+      {
+        type: "ir.actions.act_window",
+        name: _t("Edit AI Chat"),
+        res_model: "ai.chat",
+        res_id: chatId,
+        views: [[false, "form"]],
+        view_mode: "form",
+        target: "new",
+      },
+    );
+  }
+
+  async _onDeleteChat(chatId) {
+    console.log("Delete chat requested for ID:", chatId);
+    
+    const chat = this.state.chats.find(c => c.id === chatId);
+    if (!chat) {
+      this.notification.add(_t("Chat not found"), { type: "danger" });
+      return;
+    }
+
+    const confirmed = confirm(_t("Are you sure you want to delete the chat '%s'? This action cannot be undone.", chat.name));
+    if (!confirmed) {
+      return;
+    }
+
+    this.state.loading = true;
+    
+    try {
+      const response = await rpc(`/ai_assistant/chats/${chatId}/delete`, {});
+      console.log("Chat deleted successfully:", response);
+
+      if (response && response.success) {
+        // Remove chat from list
+        this.state.chats = this.state.chats.filter(c => c.id !== chatId);
+        
+        // If deleted chat was current chat, select another or clear
+        if (this.state.currentChat && this.state.currentChat.id === chatId) {
+          if (this.state.chats.length > 0) {
+            this.state.currentChat = this.state.chats[0];
+            await this._loadMessages();
+          } else {
+            this.state.currentChat = null;
+            this.state.messages = [];
+          }
+        }
+
+        this.notification.add(_t("Chat deleted successfully"), { type: "success" });
+      } else {
+        console.error("Failed to delete chat:", response ? response.message : "No response");
+        this.notification.add(_t("Failed to delete chat"), { type: "danger" });
+      }
+    } catch (error) {
+      console.error("Error deleting chat:", error);
+      this.notification.add(_t("Error deleting chat"), { type: "danger" });
+    } finally {
+      this.state.loading = false;
     }
   }
 }

@@ -12,6 +12,8 @@
     'depends': ['base', 'spreadsheet', 'spreadsheet_dashboard', 'ai_assistant'],
     "data": [
         "security/ir.model.access.csv",
+        "data/ai_model_provider.xml",
+        "data/ai_tool.xml",
         "views/ai_sa_group.xml",
         "views/res_config_settings.xml",
         "views/menu.xml",

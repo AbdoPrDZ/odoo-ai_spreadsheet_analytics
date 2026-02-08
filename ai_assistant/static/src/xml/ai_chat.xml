@@ -16,13 +16,40 @@
               </div>
             </t>
             <t t-foreach="state.chats" t-as="chat" t-key="chat.id">
-              <div class="p-3 border-bottom o_chat_item cursor-pointer user-select-none"
-                 t-att-class="state.currentChat and state.currentChat.id === chat.id ? 'bg-primary-subtle' : ''"
-                 t-on-click="() => this._onChatClick(chat.id)">
-                <div class="fw-bold text-truncate">
-                  <t t-esc="chat.name"/>
+              <div class="p-3 border-bottom o_chat_item position-relative"
+                 t-att-class="state.currentChat and state.currentChat.id === chat.id ? 'bg-primary-subtle' : ''">
+                <div class="d-flex align-items-center">
+                  <div class="flex-grow-1 cursor-pointer user-select-none"
+                       t-on-click="() => this._onChatClick(chat.id)">
+                    <div class="fw-bold text-truncate">
+                      <t t-esc="chat.name"/>
+                    </div>
+                    <small class="text-muted" t-esc="chat.create_date"/>
+                  </div>
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle ms-2" 
+                            type="button" 
+                            t-attf-id="chatDropdown{{chat.id}}"
+                            data-bs-toggle="dropdown" 
+                            aria-expanded="false">
+                      <i class="fa fa-cog"/>
+                    </button>
+                    <ul class="dropdown-menu" t-attf-aria-labelledby="chatDropdown{{chat.id}}">
+                      <li>
+                        <a class="dropdown-item" href="#" 
+                           t-on-click.prevent="() => this._onEditChat(chat.id)">
+                          <i class="fa fa-edit me-2"/>Edit
+                        </a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item text-danger" href="#" 
+                           t-on-click.prevent="() => this._onDeleteChat(chat.id)">
+                          <i class="fa fa-trash me-2"/>Delete
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
-                <small class="text-muted" t-esc="chat.create_date"/>
               </div>
             </t>
           </div>
@@ -46,14 +73,40 @@
       <!-- Right side with current chat -->
       <div class="o_ai_assistant_chat flex-grow-1 d-flex flex-column bg-view">
         <div class="p-3 border-bottom bg-200">
-          <h4 class="mb-0 text-900">
-            <t t-if="state.currentChat">
-              <t t-esc="state.currentChat.name"/>
-            </t>
-            <t t-else="">
-              Select a chat
-            </t>
-          </h4>
+          <div class="d-flex align-items-center justify-content-between">
+            <h4 class="mb-0 text-900">
+              <t t-if="state.currentChat">
+                <t t-esc="state.currentChat.name"/>
+              </t>
+              <t t-else="">
+                Select a chat
+              </t>
+            </h4>
+            <div class="dropdown" t-if="state.currentChat">
+              <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                      type="button" 
+                      id="currentChatDropdown"
+                      data-bs-toggle="dropdown" 
+                      aria-expanded="false">
+                <i class="fa fa-cog"/>
+              </button>
+              <ul class="dropdown-menu" aria-labelledby="currentChatDropdown">
+                <li>
+                  <a class="dropdown-item" href="#" 
+                     t-on-click.prevent="() => this._onEditChat(state.currentChat.id)">
+                    <i class="fa fa-edit me-2"/>Edit Chat
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"/></li>
+                <li>
+                  <a class="dropdown-item text-danger" href="#" 
+                     t-on-click.prevent="() => this._onDeleteChat(state.currentChat.id)">
+                    <i class="fa fa-trash me-2"/>Delete Chat
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
         
         <div class="flex-grow-1 overflow-auto p-3 o_message_container bg-view">
@@ -123,7 +176,7 @@
                                  'rounded-top-3 rounded-bottom-start-3': message.role === 'user',
                                  'p-2 bg-warning-subtle text-center rounded': message.role === 'system'
                                }">
-                            <t t-out="message.content" widget="markdown" />
+                            <t t-out="message.message" widget="markdown" />
                           </div>
                         </div>
                       </div>

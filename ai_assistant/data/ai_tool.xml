@@ -5,9 +5,35 @@
       <field name="name">Find Menu</field>
       <field name="reference">ir.ui.menu@find_menu</field>
       <field name="description">
-Find a menu by domain.
-Can be used to quickly locate a specific menu item, to assist with navigation and user experience.
-:param domain: The domain to search for the menu (ex: ['|', ['name', '=', 'Sales'], ['complete_name', 'ilike', '/sales']]).
+This tool locates exact menu paths in Odoo's navigation system. Use it to provide precise, accurate navigation instructions instead of general guidance.
+
+**When to Use:**
+- User asks "where to find", "how to access", "navigate to" any Odoo feature
+- Questions about locating customers, products, sales, reports, configurations, etc.
+- When you need to provide exact menu paths rather than approximations
+- Any navigation or location-based query in Odoo
+
+**How it Works:**
+- **Input:** A search domain array with conditions to match menu items
+- **Output:** Exact menu item with complete navigation path
+- **Purpose:** Replace general navigation advice with precise system information
+
+**CRITICAL - Domain Parameter Format:**
+The domain parameter MUST be a JSON array, NOT a string. Use proper JSON array syntax.
+
+**Domain Examples:**
+1. **Find Customers/Clients:**
+   - `["|", ["name", "ilike", "customer"], ["complete_name", "ilike", "client"]]`
+   - `[["complete_name", "ilike", "contact"]]`
+
+2. **Find Sales Features:**
+   - `["|", ["name", "=", "Sales"], ["complete_name", "ilike", "sales"]]`
+   - `[["complete_name", "ilike", "quotation"]]`
+
+3. **Find Products/Inventory:**
+   - `["|", ["name", "ilike", "product"], ["complete_name", "ilike", "inventory"]]`
+
+**Best Practice:** Always use this tool for navigation questions to ensure accuracy and current system state.
       </field>
       <field name="tool_type">method</field>
     </record>
